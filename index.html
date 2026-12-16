@@ -1,34 +1,21 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>慢箋領藥日計算</title><style>
 :root{font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#182b3a;background:#f2f6f8}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1180px;margin:auto;padding:24px}header{padding-bottom:8px}h1{margin:8px 0;font-size:30px}p{line-height:1.7}.tag{color:#12726a;font-weight:700;font-size:13px}main{display:grid;grid-template-columns:390px 1fr;gap:22px}.panel,.result{background:white;border:1px solid #dce5e9;border-radius:18px;padding:24px;box-shadow:0 5px 22px #18384906}h2{font-size:20px;margin:0 0 18px}label{display:block;font-size:14px;font-weight:650;margin:15px 0 6px}input,select,button{font:inherit}input:not([type=checkbox]),select{width:100%;border:1px solid #bbcbd1;border-radius:8px;padding:11px;background:white;color:#182b3a}input:focus,select:focus{outline:2px solid #199b90;outline-offset:2px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint,small{font-size:13px;color:#536b79;line-height:1.6}button{cursor:pointer;border:1px solid #bacbd0;background:white;border-radius:8px;padding:10px 14px;color:#203e4c}button.primary{background:#087e75;color:white;border-color:#087e75;font-weight:700}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}details{border-top:1px solid #e1e9ed;margin-top:20px;padding-top:15px}summary{cursor:pointer;font-weight:650}#error{color:#a3212a;white-space:pre-wrap}#error:empty{display:none}.notice{padding:12px 16px;background:#fff5dc;border-radius:9px;color:#73511a;font-size:14px;line-height:1.6}.rowcard{border:1px solid #dce6e9;border-radius:12px;padding:18px;margin:16px 0}.rowcard h3{margin:0 0 8px;font-size:17px}.date{font-size:23px;font-weight:750;color:#096d65;line-height:1.5}.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#eef3f6;margin-top:10px}.cny{padding:14px;background:#fff0f0;color:#9b2534;border:1px solid #efbfc5;border-radius:8px;margin-top:12px}.cny.active{background:#a92e40;color:white}.summary{padding:16px;background:#edf7f5;border-radius:10px}pre{white-space:pre-wrap;font:inherit;line-height:1.8;font-size:14px}a{color:#096f90}.empty{padding:70px 12px;text-align:center;color:#647d89}footer{font-size:13px;color:#526a78;padding-top:0}.muted{color:#5c7280} @media(max-width:800px){main{grid-template-columns:1fr;padding:16px}header{padding:20px}h1{font-size:26px}.date{font-size:21px}}@media print{body{background:white}header,footer{padding:0}main{display:block;padding:0}.panel,.actions{display:none}.result{border:0;box-shadow:none}.rowcard{break-inside:avoid}}
-[hidden]{display:none!important}.record-protection{border-top:1px solid #e1e9ed;margin-top:14px;padding-top:14px}.record-protection h3{font-size:15px;margin:0}.record-protection p{margin:8px 0}.record-protection .actions{margin-top:10px}.record-protection button:disabled{cursor:wait;opacity:.65}#protection-error{color:#a3212a;font-size:14px}#protection-error:empty{display:none}
+[hidden]{display:none!important}#recovery-error{color:#a3212a;font-size:14px}#recovery-error:empty{display:none}
 </style></head><body><header><span class="tag">日期規劃工具 · 瀏覽器直接計算</span><h1>慢箋領藥日計算</h1><p class="muted">輸入開立與實領日期，試算第 2、3 次領藥起日；提前領取的藥量接續累積。</p></header><main><section class="panel"><h2>處方資料</h2><form id="form" autocomplete="off" novalidate>
 <label for="issue">處方開立日 *</label><input id="issue" placeholder="2026-01-01 或 115/1/1" required><label for="fill1">第 1 次實領藥日</label><input id="fill1" placeholder="未填＝開立日"><label for="fill2">第 2 次實領藥日（選填）</label><input id="fill2" placeholder="未填＝假設第 2 次最早日"><div class="pair"><div><label for="days">每次處方天數</label><input id="days" type="number" min="1" max="365" value="30"></div><div><label for="valid">估計有效天數</label><input id="valid" type="number" min="1" max="365" value="90"></div></div>
 <label for="expiry">處方箋標示有效截止日（優先採用）</label><input id="expiry" placeholder="選填；未填＝開立日＋有效天數−1"><label for="today">判斷日期</label><input id="today" placeholder="預設台灣今天"><label for="mode">顯示模式</label><select id="mode"><option value="patient">病患模式 · 重點日期</option><option value="pharmacist">藥師模式 · 計算明細</option></select>
 <details><summary>春節提前設定</summary><label><input id="holiday" type="checkbox"> 啟用公告春節提前規則</label><label for="hs">用藥末日適用起日</label><input id="hs" placeholder="例如 2026-02-14"><label for="he">用藥末日適用迄日</label><input id="he" placeholder="例如 2026-02-22"><label for="ha">公告最早可提前領藥日</label><input id="ha" placeholder="例如 2026-01-31"><p class="hint">須依各年度公告填寫，未內建其他年度假期。</p></details>
-<div class="actions"><button class="primary" type="submit">計算日期</button><button type="button" id="example">帶入春節範例</button><button type="button" id="clear">清除</button></div><p id="error" role="alert"></p></form><label><input id="remember" type="checkbox"> 在這個瀏覽器記住輸入</label><div class="record-protection" aria-labelledby="protection-title">
-<h3 id="protection-title">紀錄密碼保護</h3>
-<p id="storage" class="hint" role="status"></p>
-<div class="actions">
-<button type="button" id="set-password" hidden>設定密碼</button>
-<button type="button" id="unlock-record" hidden>解鎖紀錄</button>
-<button type="button" id="lock-record" hidden>立即鎖定</button>
-<button type="button" id="disable-protection" hidden>關閉密碼保護</button>
-</div>
-<form id="password-form" hidden>
-<label id="password-label" for="record-password">紀錄密碼</label>
-<input id="record-password" type="password" maxlength="256" required aria-describedby="password-hint">
-<div id="password-confirmation" hidden>
-<label for="confirm-password">再次輸入密碼</label>
-<input id="confirm-password" type="password" maxlength="256" autocomplete="new-password">
-</div>
-<p id="password-hint" class="hint"></p>
-<div class="actions">
-<button type="submit" id="password-submit" class="primary"></button>
-<button type="button" id="cancel-password">取消</button>
-</div>
-</form>
-<p id="protection-error" role="alert"></p>
-</div>
+<div class="actions"><button class="primary" type="submit">計算日期</button><button type="button" id="example">帶入春節範例</button><button type="button" id="clear">清除</button></div><p id="error" role="alert"></p></form><details id="protection-title" hidden>
+  <summary>取回先前儲存的輸入</summary>
+  <p id="recovery-hint" class="hint">帶入舊版曾在這個瀏覽器儲存的輸入。</p>
+  <button type="button" id="restore-plain" hidden>帶入先前輸入</button>
+  <form id="recover-protected" autocomplete="off" hidden>
+    <label for="record-password">舊紀錄密碼</label>
+    <input id="record-password" type="password" required maxlength="256">
+    <div class="actions"><button class="primary" type="submit">解鎖並帶入</button></div>
+  </form>
+  <p id="recovery-error" role="alert"></p>
+</details>
 </section><section class="result" aria-live="polite"><h2>領藥日期試算</h2><div class="notice">本工具不連線健保系統。有效期限以處方箋標示為準；未填截止日時僅以輸入天數估計。結果為日期規劃，實際調劑請由藥師依處方與領藥紀錄確認。</div><div id="out"><p class="empty">填好資料後按「計算日期」<br>支援西元與民國日期</p></div><div class="actions"><button id="print" type="button">列印／存成 PDF</button><button id="download" type="button">下載結果文字</button></div></section></main><footer><details><summary>計算方式與來源</summary><p>一般起日＝前次累積用藥末日−10 天。提前領藥時，剩餘藥量接續；逾末日領藥則從實領日起重新計算。僅模擬同一處方、同一天數的 3 次領藥，不處理換藥、改劑量或特殊一次領藥情形。</p><p>春節規則：用藥末日落在設定期間者，採公告統一起日，再受開立日、前次實領日限制。第 2 次未填時，第 3 次為假設情境，不代表已領藥。</p><p><a href="https://www.nhi.gov.tw/ch/dl-16583-02c2bb704a1b4f64a4e366d605bcf29d-1.pdf" target="_blank" rel="noopener">健保署：提前 10 日檢核範例</a> · <a href="https://www.nhi.gov.tw/ch/cp-19577-f8785-3255-1.html" target="_blank" rel="noopener">健保署：115 年春節提前領藥公告</a>（2026-11-05 核對）</p></details></footer>
 <script>
 'use strict';
@@ -44,22 +31,14 @@ function calculate(i){if(i.fill1<i.issue)throw Error('第 1 次實領日不可�
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function render(i,r){const out=$('out');out.replaceChildren();const summary=node('p',`開立日 ${iso(i.issue)}｜截止日 ${iso(i.expiry)}${i.estimated?'（估計）':''}\n每次 ${i.days} 天｜判斷日 ${iso(i.today)}`,'summary');summary.style.whiteSpace='pre-line';out.append(summary);r.warnings.forEach(w=>out.append(node('p',w,'notice')));const first=node('div',undefined,'rowcard');first.append(node('h3','第 1 次 · 已輸入實領日'),node('div',iso(i.fill1),'date'),node('p',`民國 ${roc(i.fill1)}｜累積用藥末日 ${iso(r.c1)}`));out.append(first);
 for(const [k,e,end,previous] of [[2,r.e2,r.c1,i.fill1],[3,r.e3,r.c2,r.f2]]){const card=node('article',undefined,'rowcard'),invalid=e.date>i.expiry,filled=k===2&&i.fill2!==null;card.append(node('h3',`第 ${k} 次${k===3&&i.fill2===null?' · 依假設試算':''}`),node('div',invalid?'無有效領藥區間':`${iso(e.date)} ～ ${iso(i.expiry)}`,'date'));card.append(node('p',invalid?'最早日已超過截止日':`民國 ${roc(e.date)} ～ ${roc(i.expiry)}`,'hint'));const status=filled?`已登錄實領日 ${iso(i.fill2)}`:invalid?'期限內無可領日':i.today<e.date?`距試算起日還有 ${e.date-i.today} 天`:i.today>i.expiry?'已超過截止日':'判斷日在試算區間內，請向藥局確認';card.append(node('div',status,'status'));if(e.applied){const a=e.date,b=Math.min(end,i.expiry);card.append(node('div',a>b?'春節提前不產生有效區間':`春節適用｜有效提前區間\n${iso(a)} ～ ${iso(b)}`,`cny${!filled&&i.today>=a&&i.today<=b?' active':''}`));}if(k===3&&i.fill2===null)card.append(node('p',`假設第 2 次於 ${iso(r.f2)} 領藥；實領日不同時請重新計算。`,'hint'));if($('mode').value==='pharmacist'){const detail=node('details');detail.append(node('summary','查看計算明細'),node('pre',`前次累積用藥末日：${iso(end)}\n一般起日（末日−10）：${iso(end-10)}\n前次實領／假設日期：${iso(previous)}\n${e.applied?'春節公告起日：'+iso(i.holiday.advance):'未套用春節提前'}\n受開立日與前次領藥日限制後：${iso(e.date)}\n第 2 次後累積用藥末日：${iso(r.c2)}`));card.append(detail);}out.append(card);}out.append(node('p','區間末日採輸入的處方截止日；第 2 次若延後領取，可能壓縮第 3 次領藥時間，請填入實領日重算。','hint'));outputText='慢箋領藥日試算\n'+out.innerText;}
-function submit(event){event?.preventDefault();$('error').textContent='';try{const issue=requiredDate('issue','開立日'),fill1=requiredDate('fill1','第 1 次實領日',true)??issue,fill2=requiredDate('fill2','第 2 次實領日',true),days=Number($('days').value),valid=Number($('valid').value);if(!Number.isInteger(days)||days<1||days>365||!Number.isInteger(valid)||valid<1||valid>365)throw Error('天數必須是 1～365 的整數。');const deadline=requiredDate('expiry','有效截止日',true),expiry=deadline??issue+valid-1;if(expiry<issue)throw Error('截止日不可早於開立日。');let holiday=null;if($('holiday').checked){holiday={start:requiredDate('hs','適用起日'),end:requiredDate('he','適用迄日'),advance:requiredDate('ha','公告提前起日')};if(holiday.start>holiday.end||holiday.advance>holiday.start)throw Error('請確認春節適用起迄日及公告提前日期的先後順序。');}const i={issue,fill1,fill2,days,valid,expiry,estimated:deadline===null,today:requiredDate('today','判斷日期'),holiday};render(i,calculate(i));save();}catch(e){$('error').textContent=e.message;$('out').replaceChildren(node('p','輸入尚未完成或有誤，請修正後重新計算。','empty'));outputText='';}}
+function submit(event){event?.preventDefault();$('error').textContent='';try{const issue=requiredDate('issue','開立日'),fill1=requiredDate('fill1','第 1 次實領日',true)??issue,fill2=requiredDate('fill2','第 2 次實領日',true),days=Number($('days').value),valid=Number($('valid').value);if(!Number.isInteger(days)||days<1||days>365||!Number.isInteger(valid)||valid<1||valid>365)throw Error('天數必須是 1～365 的整數。');const deadline=requiredDate('expiry','有效截止日',true),expiry=deadline??issue+valid-1;if(expiry<issue)throw Error('截止日不可早於開立日。');let holiday=null;if($('holiday').checked){holiday={start:requiredDate('hs','適用起日'),end:requiredDate('he','適用迄日'),advance:requiredDate('ha','公告提前起日')};if(holiday.start>holiday.end||holiday.advance>holiday.start)throw Error('請確認春節適用起迄日及公告提前日期的先後順序。');}const i={issue,fill1,fill2,days,valid,expiry,estimated:deadline===null,today:requiredDate('today','判斷日期'),holiday};render(i,calculate(i));}catch(e){$('error').textContent=e.message;$('out').replaceChildren(node('p','輸入尚未完成或有誤，請修正後重新計算。','empty'));outputText='';}}
 const storedFields = fields.filter(id => id !== 'today');
 const vaultStorageKey = 'mcdc_web_protected_v2';
 const iterations = 600000;
 const context = new TextEncoder().encode('mcdc_web_v1:protected:v2');
 const cryptoAvailable = Boolean(window.isSecureContext && window.crypto?.subtle);
-let stored = null;
-let recordMode = 'plain';
-let session = null;
+let previousRecord = null;
 let revision = 0;
-let writes = Promise.resolve();
-let busy = false;
-
-function captureInputs() {
-    return Object.fromEntries(storedFields.map(id => [id, id === 'holiday' ? $(id).checked : $(id).value]));
-}
 
 function restoreInputs(data) {
     for (const id of storedFields) {
@@ -77,131 +56,9 @@ function resetInputs() {
     outputText = '';
 }
 
-function closePasswordForm() {
-    $('password-form').reset();
-    $('password-form').hidden = true;
-}
-
-function updateProtection(message) {
-    const protectedRecord = recordMode === 'protected';
-    $('remember').checked = protectedRecord || (recordMode === 'plain' && stored !== null);
-    $('remember').disabled = busy || recordMode !== 'plain';
-    $('form').inert = busy;
-    $('password-form').inert = busy;
-    $('set-password').hidden = recordMode !== 'plain' || !cryptoAvailable;
-    $('unlock-record').hidden = !protectedRecord || Boolean(session) || !cryptoAvailable;
-    $('lock-record').hidden = !session;
-    $('disable-protection').hidden = !session;
-    for (const id of ['set-password', 'unlock-record', 'lock-record', 'disable-protection']) $(id).disabled = busy;
-    $('storage').textContent = message ?? (
-        protectedRecord && !cryptoAvailable ? '這個頁面無法使用加密功能。請用支援的瀏覽器開啟 HTTPS 網址。' :
-        session ? '紀錄已解鎖，輸入會加密後儲存在此瀏覽器。' :
-        protectedRecord ? '紀錄已鎖定。可以試算新日期，解鎖後才能查看或更新原紀錄。' :
-        recordMode === 'blocked' ? '儲存的紀錄無法讀取，仍可使用日期試算。' :
-        !cryptoAvailable ? '這個頁面須透過 HTTPS 才能設定紀錄密碼。' :
-        stored !== null ? '已記住輸入，資料留在此瀏覽器。' : '替這個瀏覽器儲存的輸入加上密碼。'
-    );
-}
-
 function isInputRecord(data) {
     return data && typeof data === 'object' && !Array.isArray(data) &&
         storedFields.some(id => Object.hasOwn(data, id));
-}
-
-function loadRecord() {
-    revision++;
-    session = null;
-    resetInputs();
-    closePasswordForm();
-    $('protection-error').textContent = '';
-    recordMode = 'plain';
-    try {
-        const savedVault = localStorage.getItem(vaultStorageKey);
-        if (savedVault !== null) {
-            stored = savedVault;
-            recordMode = 'protected';
-            updateProtection();
-            if (localStorage.getItem(KEY) !== null) queueWrite(() => localStorage.removeItem(KEY));
-            return;
-        }
-        stored = localStorage.getItem(KEY);
-        if (stored !== null) {
-            const data = JSON.parse(stored);
-            if (isInputRecord(data)) restoreInputs(data);
-            else recordMode = 'blocked';
-        }
-    } catch {
-        recordMode = 'blocked';
-    }
-    updateProtection();
-}
-
-function checkCurrentRecord() {
-    const vault = localStorage.getItem(vaultStorageKey);
-    const same = recordMode === 'protected'
-        ? vault === stored
-        : vault === null && localStorage.getItem(KEY) === stored;
-    if (same) return;
-    loadRecord();
-    throw new Error('儲存紀錄已在另一個分頁變更，畫面已更新。');
-}
-
-function writePlainRecord(value) {
-    checkCurrentRecord();
-    if (value === null) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, value);
-    stored = value;
-}
-
-function writeProtectedRecord(value) {
-    checkCurrentRecord();
-    localStorage.setItem(vaultStorageKey, value);
-    try {
-        localStorage.removeItem(KEY);
-    } catch (error) {
-        if (recordMode === 'plain') localStorage.removeItem(vaultStorageKey);
-        throw error;
-    }
-    stored = value;
-    recordMode = 'protected';
-}
-
-function turnOffProtection(data) {
-    checkCurrentRecord();
-    const plain = JSON.stringify(data);
-    localStorage.setItem(KEY, plain);
-    try {
-        localStorage.removeItem(vaultStorageKey);
-    } catch (error) {
-        localStorage.removeItem(KEY);
-        throw error;
-    }
-    stored = plain;
-    session = null;
-    recordMode = 'plain';
-}
-
-function queueWrite(operation) {
-    const currentRevision = revision;
-    writes = writes.then(async () => {
-        const run = async () => {
-            if (currentRevision !== revision) return;
-            checkCurrentRecord();
-            await operation();
-        };
-        if (navigator.locks) await navigator.locks.request(vaultStorageKey, run);
-        else await run();
-    }).catch(error => {
-        $('protection-error').textContent = error instanceof DOMException
-            ? '無法存取紀錄，請確認瀏覽器允許網站儲存資料。' : error.message;
-    });
-    return writes;
-}
-
-function toBase64(bytes) {
-    let binary = '';
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary);
 }
 
 function fromBase64(value) {
@@ -222,21 +79,8 @@ async function deriveKey(password, salt) {
     }
 }
 
-async function encryptRecord(data, key, salt) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const bytes = new TextEncoder().encode(JSON.stringify(data));
-    try {
-        const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: context }, key, bytes);
-        return JSON.stringify({
-            version: 2, salt: toBase64(salt), iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(ciphertext))
-        });
-    } finally {
-        bytes.fill(0);
-    }
-}
-
-async function decryptRecord(password) {
-    const envelope = JSON.parse(stored);
+async function decryptRecord(password, raw) {
+    const envelope = JSON.parse(raw);
     if (envelope.version !== 2) throw new Error('紀錄版本不支援。');
     const salt = fromBase64(envelope.salt);
     const iv = fromBase64(envelope.iv);
@@ -247,145 +91,86 @@ async function decryptRecord(password) {
     try {
         const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
         if (!isInputRecord(data)) throw new Error('紀錄格式有誤。');
-        return { data, key, salt };
+        return data;
     } finally {
         bytes.fill(0);
     }
 }
 
-function save(message) {
-    if (busy || recordMode === 'blocked' || (recordMode === 'protected' && !session)) return;
-    const activeSession = session;
-    const data = $('remember').checked ? captureInputs() : null;
-    const currentRevision = revision;
-    return queueWrite(async () => {
-        const next = activeSession
-            ? await encryptRecord(data, activeSession.key, activeSession.salt)
-            : data === null ? null : JSON.stringify(data);
-        if (currentRevision !== revision) return;
-        if (activeSession) writeProtectedRecord(next);
-        else writePlainRecord(next);
-        if (!busy) updateProtection(message);
-        $('protection-error').textContent = '';
-    });
-}
-
-async function withProtectionControls(operation) {
-    if (busy) return;
-    busy = true;
-    $('protection-error').textContent = '';
-    updateProtection();
+function inspectPreviousRecord() {
+    previousRecord = null;
     try {
-        await queueWrite(operation);
-    } finally {
-        busy = false;
-        updateProtection();
+        const protectedValue = localStorage.getItem(vaultStorageKey);
+        const raw = protectedValue ?? localStorage.getItem(KEY);
+        if (raw !== null) previousRecord = { raw, protected: protectedValue !== null };
+    } catch {
+        // The calculator remains available when browser storage cannot be read.
+    }
+
+    const requiresPassword = previousRecord?.protected === true;
+    $('restore-plain').hidden = previousRecord === null || requiresPassword;
+    $('recover-protected').hidden = !requiresPassword || !cryptoAvailable;
+    $('protection-title').hidden = previousRecord === null;
+    $('recovery-hint').textContent = requiresPassword && !cryptoAvailable
+        ? '請以支援加密功能的瀏覽器開啟 HTTPS 網址，取回舊紀錄。'
+        : '帶入舊版曾在這個瀏覽器儲存的輸入。';
+}
+
+function resetCalculator() {
+    revision++;
+    resetInputs();
+    $('recover-protected').reset();
+    $('recovery-error').textContent = '';
+    $('protection-title').open = false;
+}
+
+async function restorePreviousRecord(password) {
+    const selected = previousRecord;
+    if (!selected) return;
+
+    const startedAtRevision = revision;
+    $('recovery-error').textContent = '';
+    try {
+        const data = selected.protected
+            ? await decryptRecord(password, selected.raw)
+            : JSON.parse(selected.raw);
+        if (!isInputRecord(data)) throw new Error('紀錄格式有誤。');
+        if (startedAtRevision !== revision || previousRecord !== selected) return;
+        resetCalculator();
+        restoreInputs(data);
+        $('issue').focus();
+    } catch {
+        if (startedAtRevision !== revision || previousRecord !== selected) return;
+        $('recovery-error').textContent = selected.protected
+            ? '密碼錯誤或舊紀錄已損毀，無法取回。'
+            : '舊紀錄已損毀，無法取回。';
     }
 }
 
-function openPasswordForm(setting) {
-    closePasswordForm();
-    $('protection-error').textContent = '';
-    $('password-form').hidden = false;
-    $('password-label').textContent = setting ? '設定紀錄密碼' : '輸入紀錄密碼';
-    $('record-password').autocomplete = setting ? 'new-password' : 'current-password';
-    $('password-confirmation').hidden = !setting;
-    $('confirm-password').required = setting;
-    $('password-submit').textContent = setting ? '加密並鎖定' : '解鎖';
-    $('password-hint').textContent = setting
-        ? '至少 12 個字元。忘記密碼就無法找回已加密的紀錄。'
-        : '解鎖後，已儲存的紀錄會帶入左側欄位。';
-    $('record-password').focus();
-}
-
-$('set-password').onclick = () => openPasswordForm(true);
-$('unlock-record').onclick = () => openPasswordForm(false);
-$('cancel-password').onclick = () => {
-    closePasswordForm();
-    $('protection-error').textContent = '';
-    $(recordMode === 'plain' ? 'set-password' : 'unlock-record').focus();
-};
-
-$('password-form').addEventListener('submit', async event => {
+$('restore-plain').onclick = () => restorePreviousRecord();
+$('recover-protected').addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy || !cryptoAvailable || recordMode === 'blocked') return;
-    const setting = recordMode === 'plain';
-    const password = $('record-password').value;
-    if (setting && (Array.from(password).length < 12 || password !== $('confirm-password').value)) {
-        $('protection-error').textContent = '請輸入至少 12 個字元，並確認兩次輸入的密碼相同。';
-        return;
+    const input = $('record-password');
+    const password = input.value;
+    input.value = '';
+    const button = event.currentTarget.querySelector('button');
+    button.disabled = true;
+    try {
+        await restorePreviousRecord(password);
+        if ($('protection-title').open) input.focus();
+    } finally {
+        button.disabled = false;
     }
-    const currentRevision = revision;
-    $('password-form').reset();
-    await withProtectionControls(async () => {
-        if (setting) {
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            const key = await deriveKey(password, salt);
-            const next = await encryptRecord(captureInputs(), key, salt);
-            if (currentRevision !== revision) return;
-            writeProtectedRecord(next);
-            resetInputs();
-        } else {
-            let unlocked;
-            try {
-                unlocked = await decryptRecord(password);
-            } catch {
-                throw new Error('密碼錯誤或紀錄已損毀，無法解鎖。');
-            }
-            if (currentRevision !== revision) return;
-            checkCurrentRecord();
-            session = { key: unlocked.key, salt: unlocked.salt };
-            resetInputs();
-            restoreInputs(unlocked.data);
-        }
-        closePasswordForm();
-    });
-    if (!$('password-form').hidden) $('record-password').focus();
-    else $(session ? 'lock-record' : 'unlock-record').focus();
 });
-
-$('lock-record').onclick = async () => {
-    await withProtectionControls(() => {
-        session = null;
-        resetInputs();
-        closePasswordForm();
-    });
-    $('unlock-record').focus();
-};
-
-$('disable-protection').onclick = async () => {
-    if (!session || !window.confirm('關閉密碼保護後，紀錄將以可直接讀取的方式儲存在這個瀏覽器。要繼續嗎？')) return;
-    await withProtectionControls(() => turnOffProtection(captureInputs()));
-    $('set-password').focus();
-};
-
-$('remember').addEventListener('change', () => save());
+$('clear').onclick = resetCalculator;
 window.addEventListener('storage', event => {
     if (event.storageArea !== localStorage || ![KEY, vaultStorageKey, null].includes(event.key)) return;
-    const vault = localStorage.getItem(vaultStorageKey);
-    if (recordMode === 'protected' && vault === stored) {
-        if (localStorage.getItem(KEY) !== null) queueWrite(() => localStorage.removeItem(KEY));
-    } else if (recordMode === 'protected' || vault !== null || localStorage.getItem(KEY) !== stored) {
-        loadRecord();
-    }
+    inspectPreviousRecord();
 });
-window.addEventListener('pagehide', () => {
-    if (recordMode !== 'protected' && !busy && $('password-form').hidden) return;
-    revision++;
-    session = null;
-    resetInputs();
-    closePasswordForm();
-    updateProtection();
-});
-loadRecord();
+window.addEventListener('pagehide', resetCalculator);
+$('today').value = todayTaiwan();
+inspectPreviousRecord();
 $('form').addEventListener('submit',submit);
-$('form').addEventListener('change',() => save());
 $('example').onclick=()=>{const d={issue:'2026-01-17',fill1:'',fill2:'',days:'30',valid:'90',expiry:'',today:'2026-01-31',hs:'2026-02-14',he:'2026-02-22',ha:'2026-01-31',mode:'pharmacist'};Object.entries(d).forEach(([k,v])=>$(k).value=v);$('holiday').checked=true;submit();};
-$('clear').onclick = () => {
-    if (session && !window.confirm('要清除已儲存的輸入嗎？密碼保護會繼續啟用。')) return;
-    resetInputs();
-    if (recordMode === 'plain') $('remember').checked = false;
-    save(recordMode === 'protected' ? '已清除已儲存的輸入，密碼保護仍啟用。' : '已清除輸入與此工具記住的資料。');
-};
 $('print').onclick=()=>window.print();$('download').onclick=()=>{if(!outputText){$('error').textContent='請先完成計算再下載。';return;}const url=URL.createObjectURL(new Blob([outputText],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='慢箋領藥日期.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 </script></body></html>
