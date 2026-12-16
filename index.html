@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>慢箋領藥日計算</title><style>
 :root{font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#182b3a;background:#f2f6f8}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1180px;margin:auto;padding:24px}header{padding-bottom:8px}h1{margin:8px 0;font-size:30px}p{line-height:1.7}.tag{color:#12726a;font-weight:700;font-size:13px}main{display:grid;grid-template-columns:390px 1fr;gap:22px}.panel,.result{background:white;border:1px solid #dce5e9;border-radius:18px;padding:24px;box-shadow:0 5px 22px #18384906}h2{font-size:20px;margin:0 0 18px}label{display:block;font-size:14px;font-weight:650;margin:15px 0 6px}input,select,button{font:inherit}input:not([type=checkbox]),select{width:100%;border:1px solid #bbcbd1;border-radius:8px;padding:11px;background:white;color:#182b3a}input:focus,select:focus{outline:2px solid #199b90;outline-offset:2px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint,small{font-size:13px;color:#536b79;line-height:1.6}button{cursor:pointer;border:1px solid #bacbd0;background:white;border-radius:8px;padding:10px 14px;color:#203e4c}button.primary{background:#087e75;color:white;border-color:#087e75;font-weight:700}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}details{border-top:1px solid #e1e9ed;margin-top:20px;padding-top:15px}summary{cursor:pointer;font-weight:650}#error{color:#a3212a;white-space:pre-wrap}#error:empty{display:none}.notice{padding:12px 16px;background:#fff5dc;border-radius:9px;color:#73511a;font-size:14px;line-height:1.6}.rowcard{border:1px solid #dce6e9;border-radius:12px;padding:18px;margin:16px 0}.rowcard h3{margin:0 0 8px;font-size:17px}.date{font-size:23px;font-weight:750;color:#096d65;line-height:1.5}.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#eef3f6;margin-top:10px}.cny{padding:14px;background:#fff0f0;color:#9b2534;border:1px solid #efbfc5;border-radius:8px;margin-top:12px}.cny.active{background:#a92e40;color:white}.summary{padding:16px;background:#edf7f5;border-radius:10px}pre{white-space:pre-wrap;font:inherit;line-height:1.8;font-size:14px}a{color:#096f90}.empty{padding:70px 12px;text-align:center;color:#647d89}footer{font-size:13px;color:#526a78;padding-top:0}.muted{color:#5c7280} @media(max-width:800px){main{grid-template-columns:1fr;padding:16px}header{padding:20px}h1{font-size:26px}.date{font-size:21px}}@media print{body{background:white}header,footer{padding:0}main{display:block;padding:0}.panel,.actions{display:none}.result{border:0;box-shadow:none}.rowcard{break-inside:avoid}}
 [hidden]{display:none!important}.record-protection{border-top:1px solid #e1e9ed;margin-top:14px;padding-top:14px}.record-protection h3{font-size:15px;margin:0}.record-protection p{margin:8px 0}.record-protection .actions{margin-top:10px}.record-protection button:disabled{cursor:wait;opacity:.65}#protection-error{color:#a3212a;font-size:14px}#protection-error:empty{display:none}
-#patient-files{border-top:0;border-bottom:1px solid #e1e9ed;margin:0 0 18px;padding:0 0 14px}#patient-matches-title{margin:12px 0 0}#patient-matches{margin-top:6px}#patient-matches button[aria-pressed=true]{border-color:#087e75;background:#edf7f5;font-weight:700}#patient-error{color:#a3212a;font-size:14px}#patient-error:empty,#label-status:empty{display:none}button:disabled{cursor:default;opacity:.6}#label-details{width:min(390px,calc(100% - 32px));border:1px solid #dce5e9;border-radius:14px;padding:22px;color:inherit}#label-details::backdrop{background:#182b3a55}#label-details-error{color:#a3212a;font-size:14px}#label-details-error:empty{display:none}
+#patient-files{border-top:0;border-bottom:1px solid #e1e9ed;margin:0 0 18px;padding:0 0 14px}#patient-matches-title{margin:12px 0 0}#patient-matches{margin-top:6px}#patient-matches button[aria-pressed=true]{border-color:#087e75;background:#edf7f5;font-weight:700}#patient-error{color:#a3212a;font-size:14px}#patient-error:empty,#label-status:empty{display:none}button:disabled{cursor:default;opacity:.6}#label-details{width:min(390px,calc(100% - 32px));border:1px solid #dce5e9;border-radius:14px;padding:22px;color:inherit}#label-matches-title{margin:12px 0 0}#label-matches{margin-top:6px}#label-matches button[aria-pressed=true]{border-color:#087e75;background:#edf7f5;font-weight:700}#label-match-hint:empty{display:none}#label-details::backdrop{background:#182b3a55}#label-details-error{color:#a3212a;font-size:14px}#label-details-error:empty{display:none}
 </style></head><body><header><span class="tag">日期規劃工具 · 瀏覽器直接計算</span><h1>慢箋領藥日計算</h1><p class="muted">輸入開立與實領日期，試算第 2、3 次領藥起日；提前領取的藥量接續累積。</p></header><main><section class="panel"><h2>處方資料</h2><div id="patient-files" class="record-protection" aria-labelledby="patient-title">
   <h3 id="patient-title">病患資料檔</h3>
   <p id="patient-status" class="hint" role="status"></p>
@@ -70,14 +70,19 @@
 </section><section class="result" aria-live="polite"><h2>領藥日期試算</h2><div class="notice">本工具不連線健保系統。有效期限以處方箋標示為準；未填截止日時僅以輸入天數估計。結果為日期規劃，實際調劑請由藥師依處方與領藥紀錄確認。</div><div id="out"><p class="empty">填好資料後按「計算日期」<br>支援西元與民國日期</p></div><div class="actions"><button id="print" type="button">列印／存成 PDF</button><button id="download" type="button">下載結果文字</button><button id="print-label" type="button" disabled>列印領藥提醒標籤</button></div><p id="label-status" class="hint" role="status"></p></section></main><footer><details><summary>計算方式與來源</summary><p>一般起日＝前次累積用藥末日−10 天。提前領藥時，剩餘藥量接續；逾末日領藥則從實領日起重新計算。僅模擬同一處方、同一天數的 3 次領藥，不處理換藥、改劑量或特殊一次領藥情形。</p><p>春節規則：用藥末日落在設定期間者，採公告統一起日，再受開立日、前次實領日限制。第 2 次未填時，第 3 次為假設情境，不代表已領藥。</p><p><a href="https://www.nhi.gov.tw/ch/dl-16583-02c2bb704a1b4f64a4e366d605bcf29d-1.pdf" target="_blank" rel="noopener">健保署：提前 10 日檢核範例</a> · <a href="https://www.nhi.gov.tw/ch/cp-19577-f8785-3255-1.html" target="_blank" rel="noopener">健保署：115 年春節提前領藥公告</a>（2026-11-05 核對）</p></details></footer>
 <dialog id="label-details" aria-labelledby="label-details-title">
   <h2 id="label-details-title">標籤資料</h2>
-  <p class="hint">這裡填寫的姓名和生日只用於這次列印。</p>
+  <p class="hint">標籤會使用目前畫面的試算日期。</p>
   <form id="label-details-form" autocomplete="off">
-    <label for="label-name">姓名</label>
-    <input id="label-name" required maxlength="40">
     <label for="label-birthday">生日</label>
     <input id="label-birthday" required maxlength="14" placeholder="例如 1960-05-20 或 49/5/20">
+    <div id="label-match-row" hidden>
+      <p class="hint" id="label-matches-title">選擇病患姓名</p>
+      <div id="label-matches" class="actions" role="group" aria-labelledby="label-matches-title"></div>
+    </div>
+    <p class="hint" id="label-match-hint" role="status"></p>
+    <label for="label-name">姓名</label>
+    <input id="label-name" required maxlength="40">
     <div class="actions">
-      <button type="submit" class="primary">開啟列印</button>
+      <button type="submit" class="primary" id="label-confirm">開啟列印</button>
       <button type="button" id="cancel-label">取消</button>
     </div>
     <p id="label-details-error" role="alert"></p>
@@ -101,6 +106,7 @@ function submit(event){event?.preventDefault();$('error').textContent='';try{con
 let latestTrial = null;
 let patientSession = null;
 let openLabelWindow = null;
+let pickedLabelPatient = null;
 
 function closeLabelWindow() {
     if (openLabelWindow && !openLabelWindow.closed) openLabelWindow.close();
@@ -112,6 +118,10 @@ function closeLabelDetails() {
     if (dialog.open) dialog.close();
     $('label-details-form').reset();
     $('label-details-error').textContent = '';
+    $('label-match-hint').textContent = '';
+    $('label-match-row').hidden = true;
+    $('label-matches').replaceChildren();
+    pickedLabelPatient = null;
 }
 
 function invalidateReminder() {
@@ -209,6 +219,44 @@ function openReminderLabel(identity, errorField) {
     return true;
 }
 
+function showLabelChoices() {
+    const date = parsedBirthday($('label-birthday').value);
+    if (pickedLabelPatient && (date === null || pickedLabelPatient.birthday !== iso(date))) {
+        if ($('label-name').value === pickedLabelPatient.name) $('label-name').value = '';
+        pickedLabelPatient = null;
+    }
+    const matches = patientsForBirthday(date);
+    const buttons = matches.map(patient => {
+        const button = node('button', patient.name);
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(patient === pickedLabelPatient));
+        button.onclick = () => {
+            pickedLabelPatient = patient;
+            $('label-name').value = patient.name;
+            $('label-details-error').textContent = '';
+            showLabelChoices();
+            $('label-confirm').focus();
+        };
+        return button;
+    });
+    $('label-matches').replaceChildren(...buttons);
+    $('label-match-row').hidden = matches.length === 0;
+    $('label-match-hint').textContent = date === null || matches.length
+        ? '' : patientSession
+            ? '這個生日查無已存的姓名，可臨時填寫。'
+            : '解鎖病患檔後可依生日查找，也可臨時填寫姓名。';
+}
+
+$('label-birthday').addEventListener('input', () => {
+    $('label-details-error').textContent = '';
+    showLabelChoices();
+});
+$('label-name').addEventListener('input', () => {
+    if (!pickedLabelPatient) return;
+    pickedLabelPatient = null;
+    showLabelChoices();
+});
+
 $('print-label').onclick = () => {
     if (!latestTrial || latestTrial.reason) return;
     const name = patientSession ? $('patient-name').value : '';
@@ -221,7 +269,11 @@ $('print-label').onclick = () => {
     closeLabelDetails();
     $('label-name').value = name;
     $('label-birthday').value = birthday;
+    showLabelChoices();
     $('label-details').showModal();
+    const firstChoice = $('label-matches').querySelector('button');
+    if (firstChoice) firstChoice.focus();
+    else if (parsedBirthday(birthday) !== null) $('label-name').focus();
 };
 
 $('label-details-form').addEventListener('submit', event => {
@@ -779,9 +831,14 @@ function patientBirthday() {
     return date === null ? null : iso(date);
 }
 
+function patientsForBirthday(date) {
+    if (!patientSession || date === null) return [];
+    const birthday = iso(date);
+    return patientSession.records.filter(patient => patient.birthday === birthday);
+}
+
 function matchingPatients() {
-    const birthday = patientBirthday();
-    return birthday === null ? [] : patientSession.records.filter(patient => patient.birthday === birthday);
+    return patientsForBirthday(parsedBirthday($('patient-birthday').value));
 }
 
 function renderPatientChoices() {
