@@ -1,6 +1,6 @@
 # 慢箋領藥日計算
 
-**作者：基隆私立二信高中｜普通科數理班｜張博程**
+基隆私立二信高中｜普通科數理班｜P2C29張博程**
 
 [開啟網頁](https://posen8745-cell.github.io/Medication-collection-date-calculation/)
 
