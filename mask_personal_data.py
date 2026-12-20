@@ -1,20 +1,16 @@
 # 個資遮蔽（個人資安驗證練習）
 # 規則：手機號碼保留前 4 碼與後 3 碼；身分證字號保留第 1 碼與最後 1 碼。
-# 限制：規則只能遮蔽格式固定的個資，姓名、地址等無固定格式者無法靠規則抓出。
-import re
-
-
-def mask(text):
-    # 手機：09 開頭共 10 位數字，前後不能是數字
-    text = re.sub(r'(?<!\d)09\d{8}(?!\d)',
-                  lambda m: m.group()[:4] + '***' + m.group()[-3:], text)
-    # 身分證：大寫字母 + 1或2 + 8 位數字，前後不能是英數
-    text = re.sub(r'(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])',
-                  lambda m: m.group()[0] + '********' + m.group()[-1], text)
-    return text
-
-
-if __name__ == "__main__":
-    n = int(input())
-    for _ in range(n):
-        print(mask(input()))
+# 先檢查格式，不符合格式的原樣輸出（例如 08 開頭不是手機號碼）。
+# 限制：只能處理整行就是一個號碼；句子中間的號碼、姓名、地址等無法靠此規則抓出。
+n = int(input())
+for i in range(n):
+    s = input()
+    # 電話：10 碼、09 開頭、全數字
+    if len(s) == 10 and s[:2] == '09' and s.isdigit():
+        print(s[:4] + '*' * 3 + s[-3:])
+    # 身分證：10 碼、第一碼大寫字母、第二碼 1 或 2、後 8 碼數字
+    elif len(s) == 10 and s[0].isupper() and s[1] in '12' and s[2:].isdigit():
+        print(s[0] + '*' * 8 + s[-1])
+    # 不符合格式，原樣輸出
+    else:
+        print(s)
